@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NPO法人 夢ノ森伴走者CUE — マルチエージェント組織図 & ワークフロー</title>
+<style>
+:root {
+  --green-dark:  #1b4332;
+  --green-main:  #2d6a4f;
+  --green-mid:   #40916c;
+  --green-light: #52b788;
+  --green-pale:  #b7e4c7;
+  --green-bg:    #d8f3dc;
+  --cream:       #f8f9f0;
+  --gold:        #d4a017;
+  --gold-light:  #fff3cd;
+  --orange:      #e76f51;
+  --orange-pale: #fff0eb;
+  --blue:        #2196f3;
+  --blue-pale:   #e3f2fd;
+  --purple:      #7b2d8b;
+  --purple-pale: #f3e5f5;
+  --gray:        #6c757d;
+  --white:       #ffffff;
+  --shadow:      0 3px 12px rgba(0,0,0,0.10);
+  --shadow-lg:   0 6px 24px rgba(0,0,0,0.14);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', 'Noto Sans JP', sans-serif;
+  background: var(--cream);
+  color: var(--green-dark);
+  line-height: 1.65;
+  font-size: 14px;
+}
+
+/* ─── HEADER ─── */
+header {
+  background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-main) 60%, var(--green-mid) 100%);
+  color: var(--white);
+  padding: 48px 32px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '🌿';
+  position: absolute; font-size: 180px; opacity: 0.06; right: -20px; top: -30px;
+}
+header::after {
+  content: '🌿';
+  position: absolute; font-size: 120px; opacity: 0.05; left: 10px; bottom: -10px; transform: scaleX(-1);
+}
+header h1 { font-size: 1.9em; letter-spacing: 0.05em; margin-bottom: 8px; }
+header .sub { font-size: 1.05em; opacity: 0.85; margin-bottom: 6px; }
+header .tagline { font-size: 0.9em; opacity: 0.70; font-style: italic; }
+
+/* ─── NAV TABS ─── */
+.nav-tabs {
+  display: flex; justify-content: center; gap: 6px;
+  background: var(--green-dark); padding: 0 24px;
+  flex-wrap: wrap;
+}
+.nav-tab {
+  padding: 12px 22px; cursor: pointer;
+  color: rgba(255,255,255,0.7); font-size: 0.9em; font-weight: bold;
+  border-bottom: 3px solid transparent; transition: all 0.2s;
+  white-space: nowrap;
+}
+.nav-tab:hover, .nav-tab.active {
+  color: var(--white); border-bottom-color: var(--gold);
+}
+
+/* ─── MAIN ─── */
+.container { max-width: 1500px; margin: 0 auto; padding: 40px 24px 80px; }
+
+/* ─── SECTION ─── */
+.section { display: none; }
+.section.active { display: block; }
+
+.section-title {
+  font-size: 1.4em; font-weight: bold; color: var(--green-main);
+  border-left: 5px solid var(--gold);
+  padding: 4px 0 4px 16px; margin-bottom: 28px;
+}
+.section-desc { color: var(--gray); margin-bottom: 32px; font-size: 0.95em; }
+
+/* ─── WORKFLOW DIAGRAM ─── */
+.wf-card {
+  background: var(--white); border-radius: 16px; padding: 36px 32px;
+  box-shadow: var(--shadow-lg); margin-bottom: 32px;
+}
+.wf-title { font-size: 1.1em; font-weight: bold; color: var(--green-main); margin-bottom: 24px; text-align: center; }
+
+.wf-flow {
+  display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 0; margin-bottom: 24px;
+}
+.wf-step {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--green-bg); border: 2px solid var(--green-pale);
+  border-radius: 12px; padding: 16px 20px; min-width: 130px; text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+}
+.wf-step.input   { background: var(--blue-pale); border-color: var(--blue); }
+.wf-step.parallel{ background: var(--green-bg); border-color: var(--green-light); }
+.wf-step.result  { background: #e8f5e9; border-color: var(--green-mid); }
+.wf-step.judge   { background: var(--orange-pale); border-color: var(--orange);
+                   border-style: dashed; border-width: 3px; }
+.wf-step.output  { background: var(--gold-light); border-color: var(--gold); }
+
+.wf-step .icon   { font-size: 2em; margin-bottom: 6px; }
+.wf-step .label  { font-weight: bold; font-size: 0.95em; line-height: 1.3; }
+.wf-step .note   { font-size: 0.78em; color: var(--gray); margin-top: 4px; }
+
+.wf-arrow {
+  font-size: 2em; color: var(--green-light); padding: 0 4px;
+  flex-shrink: 0;
+}
+
+/* Loop indicator */
+.wf-loop-wrapper { display: flex; justify-content: center; margin-top: 8px; }
+.wf-loop {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--gold-light); border: 2px dashed var(--gold);
+  border-radius: 12px; padding: 14px 28px; font-size: 0.9em;
+  color: #7a5c00; max-width: 700px; text-align: center;
+}
+.wf-loop .loop-icon { font-size: 1.8em; animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── PARALLEL BADGES ─── */
+.parallel-row {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  margin: 20px 0;
+}
+.parallel-badge {
+  background: var(--green-pale); border: 1px solid var(--green-light);
+  border-radius: 20px; padding: 5px 14px; font-size: 0.82em; font-weight: bold;
+  color: var(--green-dark); display: flex; align-items: center; gap: 6px;
+}
+.parallel-badge .dot {
+  width: 8px; height: 8px; background: var(--green-light); border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ─── ORG CHART ─── */
+.org-wrapper { display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+.org-node {
+  padding: 14px 32px; border-radius: 10px; font-weight: bold;
+  text-align: center; box-shadow: var(--shadow); position: relative;
+  white-space: nowrap;
+}
+.org-node.rep   { background: var(--green-dark); color: var(--white); font-size: 1.25em; padding: 18px 48px; }
+.org-node.know  { background: var(--gold); color: var(--green-dark); font-size: 1em; }
+.org-node.bucho-top { background: var(--orange); color: var(--white); font-size: 1.1em; padding: 16px 40px; }
+
+.v-line { width: 2px; height: 36px; background: var(--green-light); }
+.h-line-wrap {
+  display: flex; justify-content: center; width: 100%;
+  position: relative; height: 2px; margin: 0;
+}
+.h-line {
+  position: absolute; top: 0; left: 12.5%; right: 12.5%;
+  height: 2px; background: var(--green-light);
+}
+
+/* Departments grid under org chart */
+.depts-connector {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  margin-top: 0;
+}
+.depts-v-line {
+  display: flex; justify-content: center;
+  height: 36px;
+}
+.depts-v-line::before {
+  content: ''; width: 2px; background: var(--green-light);
+}
+
+.depts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  width: 100%;
+  margin-top: 0;
+}
+
+.dept-card {
+  background: var(--white);
+  border: 2px solid var(--green-pale);
+  border-radius: 14px; overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.dept-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+.dept-head {
+  padding: 12px 14px; color: var(--white); font-weight: bold; font-size: 0.88em;
+}
+.dept-bucho-row {
+  background: var(--orange-pale); padding: 9px 14px;
+  font-size: 0.82em; font-weight: bold; color: var(--orange);
+  border-bottom: 1px solid #ffd8cc;
+  display: flex; align-items: center; gap: 6px;
+}
+.dept-subs { padding: 10px 12px; }
+.sub-item {
+  background: var(--cream); border: 1px solid var(--green-pale);
+  border-radius: 6px; padding: 6px 10px; margin-bottom: 5px;
+  font-size: 0.8em; display: flex; align-items: center; gap: 6px;
+}
+.sub-item:last-child { margin-bottom: 0; }
+.sub-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* Dept color themes */
+.c1 .dept-head { background: #2d6a4f; }
+.c2 .dept-head { background: #40916c; }
+.c3 .dept-head { background: #1e6091; }
+.c4 .dept-head { background: #7b2d8b; }
+.c5 .dept-head { background: #d4691e; }
+.c6 .dept-head { background: #c0392b; }
+.c7 .dept-head { background: #27ae60; }
+.c8 .dept-head { background: #5d4037; }
+
+.c1 .sub-dot { background: #2d6a4f; }
+.c2 .sub-dot { background: #40916c; }
+.c3 .sub-dot { background: #1e6091; }
+.c4 .sub-dot { background: #7b2d8b; }
+.c5 .sub-dot { background: #d4691e; }
+.c6 .sub-dot { background: #c0392b; }
+.c7 .sub-dot { background: #27ae60; }
+.c8 .sub-dot { background: #5d4037; }
+
+/* ─── RUBRIC ─── */
+.rubric-total {
+  text-align: center; padding: 28px;
+  background: linear-gradient(135deg, var(--green-main), var(--green-dark));
+  color: var(--white); border-radius: 16px; margin-bottom: 28px;
+  box-shadow: var(--shadow-lg);
+}
+.rubric-total .big { font-size: 4em; font-weight: bold; line-height: 1; color: var(--gold); }
+.rubric-total .label { font-size: 1.2em; margin-top: 4px; }
+.rubric-total .note { font-size: 0.88em; opacity: 0.8; margin-top: 6px; }
+
+.rubric-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+  margin-bottom: 28px;
+}
+.rubric-item {
+  background: var(--white); border-radius: 14px; padding: 24px;
+  box-shadow: var(--shadow); border-top: 4px solid var(--green-main);
+  position: relative;
+}
+.rubric-item:nth-child(2) { border-top-color: var(--blue); }
+.rubric-item:nth-child(3) { border-top-color: var(--gold); }
+.rubric-item:nth-child(4) { border-top-color: var(--orange); }
+
+.rubric-score {
+  font-size: 2.8em; font-weight: bold; color: var(--green-main); line-height: 1;
+  position: absolute; top: 20px; right: 24px; opacity: 0.15;
+}
+.rubric-title { font-size: 1.1em; font-weight: bold; margin-bottom: 12px; color: var(--green-dark); }
+.rubric-desc  { font-size: 0.88em; color: var(--gray); margin-bottom: 12px; }
+.rubric-checks { list-style: none; }
+.rubric-checks li {
+  font-size: 0.85em; padding: 5px 0;
+  border-bottom: 1px dotted var(--green-pale);
+  display: flex; align-items: flex-start; gap: 8px;
+}
+.rubric-checks li:last-child { border-bottom: none; }
+.check-icon { color: var(--green-light); flex-shrink: 0; margin-top: 1px; }
+
+.rubric-note {
+  background: var(--gold-light); border: 2px solid var(--gold);
+  border-radius: 12px; padding: 20px 24px; font-size: 0.9em;
+}
+
+/* Scoring guidance */
+.score-guide {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px;
+}
+.score-band {
+  background: var(--white); border-radius: 10px; padding: 16px; text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+}
+.score-band .range { font-size: 1.4em; font-weight: bold; }
+.score-band .action { font-size: 0.82em; color: var(--gray); margin-top: 4px; }
+.score-band.s1 { border-top: 3px solid #f44336; } .score-band.s1 .range { color: #f44336; }
+.score-band.s2 { border-top: 3px solid #ff9800; } .score-band.s2 .range { color: #ff9800; }
+.score-band.s3 { border-top: 3px solid #2196f3; } .score-band.s3 .range { color: #2196f3; }
+.score-band.s4 { border-top: 3px solid var(--green-main); } .score-band.s4 .range { color: var(--green-main); }
+
+/* ─── OUTPUT FORMATS ─── */
+.out-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+.out-card {
+  background: var(--white); border-radius: 14px; padding: 28px 20px;
+  text-align: center; box-shadow: var(--shadow);
+  border-bottom: 4px solid transparent; transition: transform 0.2s, box-shadow 0.2s;
+}
+.out-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.out-card:nth-child(1) { border-bottom-color: #1d6f42; }
+.out-card:nth-child(2) { border-bottom-color: #2b579a; }
+.out-card:nth-child(3) { border-bottom-color: #d24726; }
+.out-card:nth-child(4) { border-bottom-color: #1565c0; }
+.out-icon  { font-size: 3em; margin-bottom: 12px; }
+.out-title { font-size: 1.1em; font-weight: bold; margin-bottom: 8px; color: var(--green-dark); }
+.out-when  { font-size: 0.82em; color: var(--gray); margin-bottom: 12px; }
+.out-items { list-style: none; font-size: 0.82em; text-align: left; }
+.out-items li { padding: 3px 0; padding-left: 14px; position: relative; }
+.out-items li::before { content: '▸'; position: absolute; left: 0; color: var(--green-light); }
+
+.out-decision {
+  background: var(--white); border-radius: 14px; padding: 28px;
+  box-shadow: var(--shadow); margin-top: 8px;
+}
+.out-decision h3 { font-size: 1.05em; color: var(--green-main); margin-bottom: 16px; }
+.decision-table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+.decision-table th {
+  background: var(--green-main); color: var(--white);
+  padding: 10px 14px; text-align: left;
+}
+.decision-table td { padding: 10px 14px; border-bottom: 1px solid var(--green-pale); }
+.decision-table tr:last-child td { border-bottom: none; }
+.decision-table tr:nth-child(even) td { background: var(--cream); }
+
+/* ─── LEGEND ─── */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; justify-content: center;
+}
+.legend-item {
+  display: flex; align-items: center; gap: 8px; font-size: 0.85em;
+}
+.legend-box { width: 20px; height: 20px; border-radius: 4px; flex-shrink: 0; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1100px) {
+  .depts-grid  { grid-template-columns: repeat(2, 1fr); }
+  .out-grid    { grid-template-columns: repeat(2, 1fr); }
+  .score-guide { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 700px) {
+  .depts-grid  { grid-template-columns: 1fr; }
+  .rubric-grid { grid-template-columns: 1fr; }
+  .out-grid    { grid-template-columns: 1fr; }
+  .score-guide { grid-template-columns: repeat(2, 1fr); }
+  header h1    { font-size: 1.4em; }
+}
+
+/* ─── PRINT ─── */
+@media print {
+  .nav-tabs { display: none; }
+  .section  { display: block !important; page-break-after: always; }
+  .dept-card:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 NPO法人 夢ノ森伴走者 CUE</h1>
+  <div class="sub">マルチエージェント組織図 &amp; ワークフロー</div>
+  <div class="tagline">「混ざらないまま、隣にいる」— 遊びから関係、関係から支援、支援から学びへ</div>
+</header>
+
+<nav class="nav-tabs">
+  <div class="nav-tab active" onclick="show('workflow')">① ワークフロー</div>
+  <div class="nav-tab" onclick="show('orgchart')">② 組織図</div>
+  <div class="nav-tab" onclick="show('rubric')">③ 部長評価基準</div>
+  <div class="nav-tab" onclick="show('output')">④ 出力フォーマット</div>
+  <div class="nav-tab" onclick="show('guide')">⑤ 使い方ガイド</div>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════ SECTION 1: WORKFLOW ═══════════════════════════════════ -->
+<div id="workflow" class="section active">
+  <div class="section-title">マルチエージェント・ワークフロー</div>
+  <p class="section-desc">タスクを受け取った各部門サブエージェントが並列実行し、部長が100点をつけるまでフィードバックループを繰り返す。</p>
+
+  <div class="wf-card">
+    <div class="wf-title">🔄 実行フロー（イテレーション・ループ）</div>
+
+    <div class="wf-flow">
+      <div class="wf-step input">
+        <div class="icon">📥</div>
+        <div class="label">タスク入力</div>
+        <div class="note">代表者が<br>依頼・指示</div>
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-step parallel">
+        <div class="icon">⚡</div>
+        <div class="label">並列実行</div>
+        <div class="note">8部門<br>同時起動</div>
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-step result">
+        <div class="icon">📋</div>
+        <div class="label">各部門の<br>成果提出</div>
+        <div class="note">shared-workspace<br>に格納</div>
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-step judge">
+        <div class="icon">⚖️</div>
+        <div class="label">部長<br>評価</div>
+        <div class="note">ナレッジ参照<br>100点制</div>
+      </div>
+      <div class="wf-arrow">→</div>
+      <div class="wf-step output">
+        <div class="icon">🎯</div>
+        <div class="label">100点で<br>最終出力</div>
+        <div class="note">形式を<br>選択して出力</div>
+      </div>
+    </div>
+
+    <div class="wf-loop-wrapper">
+      <div class="wf-loop">
+        <span class="loop-icon">♻️</span>
+        <span><strong>100点未満のとき：</strong>部長が具体的なフィードバックをshared-workspace/approvals/に記録し、
+        該当サブエージェントへ差し戻し。問題のない部門はそのまま保持。不足部門のみ再実行。
+        100点に達するまで何度でも繰り返す。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-title">⚡ 並列実行されるサブエージェント（8部門）</div>
+    <div class="parallel-row">
+      <div class="parallel-badge"><span class="dot"></span>代表室</div>
+      <div class="parallel-badge"><span class="dot"></span>経営管理部（総務 / 経理 / 人事）</div>
+      <div class="parallel-badge"><span class="dot"></span>事業推進部（イベント / カフェ / トラベル / docoe?）</div>
+      <div class="parallel-badge"><span class="dot"></span>教育・カリキュラム部（中高生 / メンター / コミュニティ）</div>
+      <div class="parallel-badge"><span class="dot"></span>広報・マーケティング部（SNS / ブランド / ステークホルダー）</div>
+      <div class="parallel-badge"><span class="dot"></span>資金調達・助成金部（助成金 / 寄付 / 企業連携）</div>
+      <div class="parallel-badge"><span class="dot"></span>インパクト測定・評価部（データ分析 / 報告）</div>
+      <div class="parallel-badge"><span class="dot"></span>里山環境管理部（環境整備 / 地域連携）</div>
+    </div>
+    <p style="text-align:center;font-size:0.85em;color:var(--gray);margin-top:12px;">
+      各エージェントは自分の部門CLAUDE.md ＋ ナレッジフォルダを参照して独立して動作。<br>
+      共有が必要な情報は <strong>shared-workspace/</strong> を経由する（直接のエージェント間通信は禁止）。
+    </p>
+  </div>
+
+  <div class="wf-card">
+    <div class="wf-title">📐 ワークフロー詳細手順</div>
+    <table style="width:100%;border-collapse:collapse;font-size:0.88em;">
+      <tr style="background:var(--green-main);color:white;">
+        <th style="padding:10px 14px;text-align:left;width:8%">フェーズ</th>
+        <th style="padding:10px 14px;text-align:left;width:20%">アクター</th>
+        <th style="padding:10px 14px;text-align:left;width:32%">アクション</th>
+        <th style="padding:10px 14px;text-align:left;width:40%">格納場所・出力</th>
+      </tr>
+      <tr><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);font-weight:bold;">1</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">代表者</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">タスク・テーマを指示</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">shared-workspace/active-projects/</td></tr>
+      <tr style="background:var(--cream);"><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);font-weight:bold;">2</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">各サブエージェント（並列）</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">部門CLAUDE.md＋ナレッジ参照、成果物作成</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">shared-workspace/research/ または strategy/</td></tr>
+      <tr><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);font-weight:bold;">3</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">部長エージェント</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">全成果物を受け取り、4軸×25点で採点</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">shared-workspace/approvals/ に採点シート</td></tr>
+      <tr style="background:var(--cream);"><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);font-weight:bold;">4a</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">部長 → 対象サブエージェント</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">100点未満：不足部門にフィードバック送付</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">approvals/ のファイルにフィードバック追記</td></tr>
+      <tr><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);font-weight:bold;">4b</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">サブエージェント（再実行）</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">フィードバック反映して修正版を提出</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">研究/戦略フォルダを上書き更新</td></tr>
+      <tr style="background:var(--cream);"><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);font-weight:bold;">5</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">部長（100点確認）</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">全軸100点を確認・承認記録</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">archived/ に最終版を格納</td></tr>
+      <tr><td style="padding:9px 14px;font-weight:bold;">6</td><td style="padding:9px 14px;">出力エージェント</td><td style="padding:9px 14px;">指定フォーマットで最終成果物を生成</td><td style="padding:9px 14px;">各部門の 成果物/ フォルダ ＋ Excel/Word/Slides/Web</td></tr>
+    </table>
+  </div>
+</div><!-- /workflow -->
+
+
+<!-- ═══════════════════════════════════ SECTION 2: ORG CHART ═══════════════════════════════════ -->
+<div id="orgchart" class="section">
+  <div class="section-title">組織図</div>
+  <p class="section-desc">代表者のもと、代表室（ナレッジ管理）を起点に部長エージェントが各部門のサブエージェントを統括する。</p>
+
+  <div style="background:white;border-radius:16px;padding:36px;box-shadow:var(--shadow-lg);overflow-x:auto;">
+    <div class="org-wrapper">
+
+      <!-- 代表者 -->
+      <div style="display:flex;justify-content:center;">
+        <div class="org-node rep">👑 代表者</div>
+      </div>
+      <div class="v-line"></div>
+
+      <!-- 代表室 -->
+      <div style="display:flex;justify-content:center;">
+        <div class="org-node know">📚 代表室（ナレッジ管理・方針策定）</div>
+      </div>
+      <div class="v-line"></div>
+
+      <!-- 部長エージェント -->
+      <div style="display:flex;justify-content:center;">
+        <div class="org-node bucho-top">⚖️ 部長エージェント（全部門統括・100点評価）</div>
+      </div>
+
+      <!-- Horizontal connector -->
+      <div style="position:relative;width:100%;height:36px;display:flex;align-items:flex-end;">
+        <div style="position:absolute;top:0;left:6.25%;right:6.25%;height:2px;background:var(--green-light);"></div>
+        <!-- 8 vertical drops -->
+        <div style="width:100%;display:grid;grid-template-columns:repeat(8,1fr);">
+          <div style="height:36px;display:flex;justify-content:center;"><div style="width:2px;background:var(--green-light);"></div></div>
+          <div style="height:36px;display:flex;justify-content:center;"><div style="width:2px;background:var(--green-light);"></div></div>
+          <div style="height:36px;display:flex;justify-content:center;"><div style="width:2px;background:var(--green-light);"></div></div>
+          <div style="height:36px;display:flex;justify-content:center;"><div style="width:2px;background:var(--green-light);"></div></div>
+          <div style="height:36px;display:flex;justify-content:center;"><div style="width:2px;background:var(--green-light);"></div></div>
+          <div style="height:36px;display:flex;justify-content:center;"><div style="width:2px;background:var(--green-light);"></div></div>
+          <div style="height:36px;display:flex;justify-content:center;"><div style="width:2px;background:var(--green-light);"></div></div>
+          <div style="height:36px;display:flex;justify-content:center;"><div style="width:2px;background:var(--green-light);"></div></div>
+        </div>
+      </div>
+
+      <!-- 8 Departments Grid -->
+      <div class="depts-grid">
+
+        <!-- 01 代表室 -->
+        <div class="dept-card c1">
+          <div class="dept-head">01 代表室</div>
+          <div class="dept-bucho-row">🎯 部長：戦略・ガバナンス統括</div>
+          <div class="dept-subs">
+            <div class="sub-item"><span class="sub-dot c1"></span>ビジョン・中長期計画</div>
+            <div class="sub-item"><span class="sub-dot c1"></span>理事会・対外関係</div>
+            <div class="sub-item"><span class="sub-dot c1"></span>危機対応・意思決定</div>
+          </div>
+        </div>
+
+        <!-- 02 経営管理 -->
+        <div class="dept-card c2">
+          <div class="dept-head">02 経営管理部</div>
+          <div class="dept-bucho-row">🎯 部長：管理基盤統括</div>
+          <div class="dept-subs">
+            <div class="sub-item"><span class="sub-dot c2"></span>総務（法務・契約・施設）</div>
+            <div class="sub-item"><span class="sub-dot c2"></span>経理・財務（会計・予算）</div>
+            <div class="sub-item"><span class="sub-dot c2"></span>人事・組織（採用・育成）</div>
+          </div>
+        </div>
+
+        <!-- 03 事業推進 -->
+        <div class="dept-card c3">
+          <div class="dept-head">03 事業推進部</div>
+          <div class="dept-bucho-row">🎯 部長：事業収益統括</div>
+          <div class="dept-subs">
+            <div class="sub-item"><span class="sub-dot c3"></span>小学生イベント事業</div>
+            <div class="sub-item"><span class="sub-dot c3"></span>Cafeむすびめ・地域連携</div>
+            <div class="sub-item"><span class="sub-dot c3"></span>トランスフォーマティブトラベル</div>
+            <div class="sub-item"><span class="sub-dot c3"></span>docoe?アプリ事業</div>
+          </div>
+        </div>
+
+        <!-- 04 教育 -->
+        <div class="dept-card c4">
+          <div class="dept-head">04 教育・カリキュラム部</div>
+          <div class="dept-bucho-row">🎯 部長：教育プログラム統括</div>
+          <div class="dept-subs">
+            <div class="sub-item"><span class="sub-dot c4"></span>中高生プログラム</div>
+            <div class="sub-item"><span class="sub-dot c4"></span>メンター・伴走支援</div>
+            <div class="sub-item"><span class="sub-dot c4"></span>コミュニティ形成</div>
+          </div>
+        </div>
+
+        <!-- 05 広報 -->
+        <div class="dept-card c5">
+          <div class="dept-head">05 広報・マーケティング部</div>
+          <div class="dept-bucho-row">🎯 部長：ブランド・発信統括</div>
+          <div class="dept-subs">
+            <div class="sub-item"><span class="sub-dot c5"></span>SNS・コンテンツ</div>
+            <div class="sub-item"><span class="sub-dot c5"></span>ブランド・デザイン</div>
+            <div class="sub-item"><span class="sub-dot c5"></span>ステークホルダー関係</div>
+          </div>
+        </div>
+
+        <!-- 06 資金調達 -->
+        <div class="dept-card c6">
+          <div class="dept-head">06 資金調達・助成金部</div>
+          <div class="dept-bucho-row">🎯 部長：財務基盤統括</div>
+          <div class="dept-subs">
+            <div class="sub-item"><span class="sub-dot c6"></span>助成金・補助金</div>
+            <div class="sub-item"><span class="sub-dot c6"></span>寄付・クラウドファンディング</div>
+            <div class="sub-item"><span class="sub-dot c6"></span>企業連携・協賛</div>
+          </div>
+        </div>
+
+        <!-- 07 インパクト -->
+        <div class="dept-card c7">
+          <div class="dept-head">07 インパクト測定・評価部</div>
+          <div class="dept-bucho-row">🎯 部長：社会的価値統括</div>
+          <div class="dept-subs">
+            <div class="sub-item"><span class="sub-dot c7"></span>データ分析</div>
+            <div class="sub-item"><span class="sub-dot c7"></span>ソーシャルインパクト報告</div>
+          </div>
+        </div>
+
+        <!-- 08 里山 -->
+        <div class="dept-card c8">
+          <div class="dept-head">08 里山環境管理部</div>
+          <div class="dept-bucho-row">🎯 部長：環境・地域統括</div>
+          <div class="dept-subs">
+            <div class="sub-item"><span class="sub-dot c8"></span>環境整備・保全</div>
+            <div class="sub-item"><span class="sub-dot c8"></span>地域連携</div>
+          </div>
+        </div>
+
+      </div><!-- /depts-grid -->
+    </div><!-- /org-wrapper -->
+
+    <!-- Legend -->
+    <div class="legend" style="margin-top:28px;">
+      <div class="legend-item"><div class="legend-box" style="background:#1b4332;"></div>代表者・代表室</div>
+      <div class="legend-item"><div class="legend-box" style="background:var(--gold);"></div>ナレッジ（方針・哲学）</div>
+      <div class="legend-item"><div class="legend-box" style="background:var(--orange);"></div>部長エージェント（評価役）</div>
+      <div class="legend-item"><div class="legend-box" style="background:var(--green-main);"></div>各部門（サブエージェント）</div>
+      <div class="legend-item"><div class="legend-box" style="background:#fff0eb;border:2px solid var(--orange);"></div>部長（各部門内）</div>
+    </div>
+  </div>
+</div><!-- /orgchart -->
+
+
+<!-- ═══════════════════════════════════ SECTION 3: RUBRIC ═══════════════════════════════════ -->
+<div id="rubric" class="section">
+  <div class="section-title">部長評価基準（100点満点）</div>
+  <p class="section-desc">部長は代表室ナレッジフォルダを参照し、以下4軸×25点で評価する。100点で初めて最終出力へ進む。</p>
+
+  <div class="rubric-total">
+    <div class="big">100</div>
+    <div class="label">点満点 — 全軸でパスして初めて最終出力</div>
+    <div class="note">参照元：01_代表室/ナレッジ/ （philosophy-check.md / brand-check.md / safeguarding-check.md / 会社の方針.md）</div>
+  </div>
+
+  <div class="rubric-grid">
+
+    <!-- 軸1 -->
+    <div class="rubric-item">
+      <div class="rubric-score">25</div>
+      <div class="rubric-title">🌿 軸1：CUE哲学・法人の思いとの整合（25点）</div>
+      <div class="rubric-desc">「混ざらないまま、隣にいる」の体現。100年ビジョン・コンフォートゾーン理論との整合。</div>
+      <ul class="rubric-checks">
+        <li><span class="check-icon">✦</span>「違いを消さず、違いを持ったまま共存」が体現されているか</li>
+        <li><span class="check-icon">✦</span>人を「管理」ではなく「伴走」する設計になっているか</li>
+        <li><span class="check-icon">✦</span>参加者・地域住民の自律性が守られているか</li>
+        <li><span class="check-icon">✦</span>philosophy-check.md の全チェックをパスしているか</li>
+        <li><span class="check-icon">✦</span>100年後の学生・地域が見ても誇れる内容か</li>
+      </ul>
+    </div>
+
+    <!-- 軸2 -->
+    <div class="rubric-item">
+      <div class="rubric-score" style="color:var(--blue);">25</div>
+      <div class="rubric-title">🌍 軸2：社会的価値とインパクト（25点）</div>
+      <div class="rubric-desc">この活動・施策が社会に存在する必然性。誰がどう変わるかが明確か。</div>
+      <ul class="rubric-checks">
+        <li><span class="check-icon">✦</span>「誰の何が変わるか」が具体的に示されているか</li>
+        <li><span class="check-icon">✦</span>社会課題との接点が明確か（環境・教育・地域・格差等）</li>
+        <li><span class="check-icon">✦</span>インパクトが測定・観察できる形になっているか</li>
+        <li><span class="check-icon">✦</span>地域・里山・コミュニティへの波及効果が見えるか</li>
+        <li><span class="check-icon">✦</span>他の支援者・行政が「支援したい」と思える内容か</li>
+      </ul>
+    </div>
+
+    <!-- 軸3 -->
+    <div class="rubric-item">
+      <div class="rubric-score" style="color:var(--gold);">25</div>
+      <div class="rubric-title">👥 軸3：顧客獲得・社会実装の現実性（25点）</div>
+      <div class="rubric-desc">社会に実装したとき本当に人が来るか。対象者が「これが欲しかった」と感じるか。</div>
+      <ul class="rubric-checks">
+        <li><span class="check-icon">✦</span>対象者（ペルソナ）が具体的で解像度が高いか</li>
+        <li><span class="check-icon">✦</span>「なぜCUEでないといけないのか」の差別化が明確か</li>
+        <li><span class="check-icon">✦</span>価格・アクセス・参加ハードルが対象者に合っているか</li>
+        <li><span class="check-icon">✦</span>リピート・紹介・ファン化につながる体験設計か</li>
+        <li><span class="check-icon">✦</span>2〜3年以内に収益・参加者が見込める現実的な計画か</li>
+      </ul>
+    </div>
+
+    <!-- 軸4 -->
+    <div class="rubric-item">
+      <div class="rubric-score" style="color:var(--orange);">25</div>
+      <div class="rubric-title">🛡️ 軸4：ブランド・セーフガーディング（25点）</div>
+      <div class="rubric-desc">CUEとして恥ずかしくない発信か。関わる全ての人が安全か。</div>
+      <ul class="rubric-checks">
+        <li><span class="check-icon">✦</span>brand-check.md の全6項目をパスしているか</li>
+        <li><span class="check-icon">✦</span>safeguarding-check.md の全チェックをパスしているか</li>
+        <li><span class="check-icon">✦</span>子ども・学生・脆弱な立場の人の安全が守られているか</li>
+        <li><span class="check-icon">✦</span>個人情報・プライバシーへの配慮が十分か</li>
+        <li><span class="check-icon">✦</span>「これを見てCUEらしい」とスタッフが感じられるか</li>
+      </ul>
+    </div>
+
+  </div><!-- /rubric-grid -->
+
+  <div class="rubric-note">
+    <strong>⚡ 採点の記録方法：</strong>
+    部長は <code>shared-workspace/approvals/YYYYMMDD_採点_[タスク名].md</code> に
+    各軸のスコア・コメント・フィードバック先を記録する。
+    100点未満の場合は「不足軸・理由・修正指示」を明記し、対象サブエージェントへ差し戻す。
+  </div>
+
+  <!-- Score guidance -->
+  <div style="margin-top:28px;">
+    <div class="section-title" style="font-size:1.1em;">スコア帯と対応アクション</div>
+    <div class="score-guide">
+      <div class="score-band s1">
+        <div class="range">0〜59点</div>
+        <div class="action">根本的に再設計。部長が方向性を示し全エージェント再実行。</div>
+      </div>
+      <div class="score-band s2">
+        <div class="range">60〜79点</div>
+        <div class="action">不足軸の担当エージェントのみ再実行。フィードバック詳細を共有。</div>
+      </div>
+      <div class="score-band s3">
+        <div class="range">80〜99点</div>
+        <div class="action">軽微な修正。修正箇所を明示し部分的に再実行。最短ループで完結。</div>
+      </div>
+      <div class="score-band s4">
+        <div class="range">100点</div>
+        <div class="action">承認。archived/に保存し、最終出力フォーマットへ。</div>
+      </div>
+    </div>
+  </div>
+</div><!-- /rubric -->
+
+
+<!-- ═══════════════════════════════════ SECTION 4: OUTPUT ═══════════════════════════════════ -->
+<div id="output" class="section">
+  <div class="section-title">最終出力フォーマット</div>
+  <p class="section-desc">100点到達後、目的・用途に応じて最適な形式で出力する。複数形式の同時出力も可能。</p>
+
+  <div class="out-grid">
+
+    <div class="out-card">
+      <div class="out-icon">📊</div>
+      <div class="out-title">Excel</div>
+      <div class="out-when">集計・管理・財務に</div>
+      <ul class="out-items">
+        <li>助成金申請予算書</li>
+        <li>年間スケジュール</li>
+        <li>参加者・顧客管理</li>
+        <li>収支計画・資金繰り表</li>
+        <li>KPI／インパクト指標集計</li>
+      </ul>
+    </div>
+
+    <div class="out-card">
+      <div class="out-icon">📄</div>
+      <div class="out-title">Word</div>
+      <div class="out-when">報告書・申請書・マニュアルに</div>
+      <ul class="out-items">
+        <li>助成金申請書</li>
+        <li>事業報告書・活動報告</li>
+        <li>業務マニュアル・規程</li>
+        <li>契約書・協定書</li>
+        <li>インパクトレポート</li>
+      </ul>
+    </div>
+
+    <div class="out-card">
+      <div class="out-icon">📑</div>
+      <div class="out-title">スライド</div>
+      <div class="out-when">説明・プレゼン・提案に</div>
+      <ul class="out-items">
+        <li>企業・行政への提案</li>
+        <li>理事会・評議会報告</li>
+        <li>教育プログラム説明</li>
+        <li>VIPゲスト向け紹介</li>
+        <li>クラウドファンディング動画台本</li>
+      </ul>
+    </div>
+
+    <div class="out-card">
+      <div class="out-icon">🌐</div>
+      <div class="out-title">Webサイト / HTML</div>
+      <div class="out-when">公開・共有・インタラクティブに</div>
+      <ul class="out-items">
+        <li>ランディングページ</li>
+        <li>インパクト可視化ダッシュボード</li>
+        <li>イベント告知ページ</li>
+        <li>組織図・ワークフロー（本ファイル）</li>
+        <li>オンラインレポート</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="out-decision">
+    <h3>🎯 出力フォーマット選択ガイド</h3>
+    <table class="decision-table">
+      <tr>
+        <th>用途・シーン</th>
+        <th>推奨フォーマット</th>
+        <th>補足</th>
+      </tr>
+      <tr><td>助成金申請・報告</td><td>Word ＋ Excel</td><td>申請書本文はWord、予算書はExcel</td></tr>
+      <tr><td>企業・行政への提案</td><td>スライド ＋ Word</td><td>プレゼンはスライド、詳細資料はWord</td></tr>
+      <tr><td>SNS・ウェブ発信</td><td>HTML / Web</td><td>インタラクティブなインパクト報告に最適</td></tr>
+      <tr><td>内部管理・集計</td><td>Excel</td><td>収支・スケジュール・顧客管理はExcel</td></tr>
+      <tr><td>マニュアル・規程</td><td>Word</td><td>印刷・保存・配布用はWord</td></tr>
+      <tr><td>ピッチ・説明会</td><td>スライド</td><td>VIP向け・理事会には特にスライドが効果的</td></tr>
+      <tr><td>複数ステークホルダー同時</td><td>全形式（並列出力）</td><td>用途別に同一内容を複数形式で出力</td></tr>
+    </table>
+  </div>
+
+</div><!-- /output -->
+
+
+<!-- ═══════════════════════════════════ SECTION 5: GUIDE ═══════════════════════════════════ -->
+<div id="guide" class="section">
+  <div class="section-title">⑤ 使い方ガイド — AI会社の呼び出し方と運用のコツ</div>
+  <p class="section-desc">このフォルダ構造がそのままAI組織です。Claude Code・Claude CoworkでフォルダをひらくだけでAI会社が起動します。</p>
+
+  <!-- ── CARD 1: What is this ── -->
+  <div class="wf-card" style="margin-bottom:24px;">
+    <div class="wf-title">🏢 このAI会社とは何か</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px;">
+      <div style="background:var(--green-bg);border-radius:10px;padding:18px;">
+        <div style="font-size:1.8em;margin-bottom:8px;">📁</div>
+        <div style="font-weight:bold;margin-bottom:6px;color:var(--green-dark);">フォルダ＝組織</div>
+        <div style="font-size:0.85em;color:var(--gray);">各フォルダが部門。フォルダを開くだけで会社全体がAIに読み込まれる。</div>
+      </div>
+      <div style="background:var(--gold-light);border-radius:10px;padding:18px;">
+        <div style="font-size:1.8em;margin-bottom:8px;">📄</div>
+        <div style="font-weight:bold;margin-bottom:6px;color:var(--green-dark);">CLAUDE.md＝役割書</div>
+        <div style="font-size:0.85em;color:var(--gray);">各フォルダのCLAUDE.mdがAIに「あなたはこの部門です」と伝える役割を持つ。</div>
+      </div>
+      <div style="background:var(--orange-pale);border-radius:10px;padding:18px;">
+        <div style="font-size:1.8em;margin-bottom:8px;">📚</div>
+        <div style="font-weight:bold;margin-bottom:6px;color:var(--green-dark);">ナレッジ＝会社の憲法</div>
+        <div style="font-size:0.85em;color:var(--gray);">01_代表室/ナレッジ/が全エージェント共通の判断基準。何より優先される。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CARD 2: How to open ── -->
+  <div class="wf-card" style="margin-bottom:24px;">
+    <div class="wf-title">🚀 基本的な呼び出し方（Claude Code）</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px;">
+      <div>
+        <div style="font-weight:bold;color:var(--green-main);margin-bottom:10px;">① フォルダを開く</div>
+        <div style="background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:16px;font-family:monospace;font-size:0.85em;line-height:1.7;">
+          <span style="color:#569cd6;"># ターミナルで</span><br>
+          cd "AI会社"<br>
+          claude<br>
+          <span style="color:#6a9955;"># または Claude Code アプリで</span><br>
+          <span style="color:#6a9955;"># 「フォルダを開く」→ AI会社 を選択</span>
+        </div>
+        <div style="font-size:0.82em;color:var(--gray);margin-top:8px;">これだけでCUEのAI組織全体が起動します。ルートのCLAUDE.mdが最初に読み込まれます。</div>
+      </div>
+      <div>
+        <div style="font-weight:bold;color:var(--green-main);margin-bottom:10px;">② 部門を指定して話す</div>
+        <div style="background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:16px;font-family:monospace;font-size:0.85em;line-height:1.7;">
+          <span style="color:#569cd6;"># 部門名を先頭に書く</span><br>
+          <span style="color:#ce9178;">"経理・財務として、今月の</span><br>
+          <span style="color:#ce9178;">収支レポートを作成して"</span><br><br>
+          <span style="color:#ce9178;">"教育部門として、新しい</span><br>
+          <span style="color:#ce9178;">カリキュラム案を提案して"</span>
+        </div>
+        <div style="font-size:0.82em;color:var(--gray);margin-top:8px;">部門名を書かなければ「代表室（全体視点）」として動作します。</div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <div style="font-weight:bold;color:var(--green-main);margin-bottom:10px;">③ サブフォルダを直接開くと、そのチームに絞れる</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <div style="background:var(--cream);border:1px solid var(--green-pale);border-radius:8px;padding:12px;font-size:0.82em;">
+          <div style="font-weight:bold;color:var(--green-main);margin-bottom:4px;">経理だけ呼ぶ</div>
+          <code style="font-size:0.9em;background:#f0f0f0;padding:2px 6px;border-radius:4px;">02_経営管理部/<br>02_経理・財務/</code>
+        </div>
+        <div style="background:var(--cream);border:1px solid var(--green-pale);border-radius:8px;padding:12px;font-size:0.82em;">
+          <div style="font-weight:bold;color:var(--green-main);margin-bottom:4px;">SNS担当だけ</div>
+          <code style="font-size:0.9em;background:#f0f0f0;padding:2px 6px;border-radius:4px;">05_広報・<br>マーケティング部/<br>01_SNS・コンテンツ/</code>
+        </div>
+        <div style="background:var(--cream);border:1px solid var(--green-pale);border-radius:8px;padding:12px;font-size:0.82em;">
+          <div style="font-weight:bold;color:var(--green-main);margin-bottom:4px;">助成金だけ</div>
+          <code style="font-size:0.9em;background:#f0f0f0;padding:2px 6px;border-radius:4px;">06_資金調達/<br>01_助成金・補助金/</code>
+        </div>
+        <div style="background:var(--cream);border:1px solid var(--green-pale);border-radius:8px;padding:12px;font-size:0.82em;">
+          <div style="font-weight:bold;color:var(--green-main);margin-bottom:4px;">全社ワークフロー</div>
+          <code style="font-size:0.9em;background:#f0f0f0;padding:2px 6px;border-radius:4px;">AI会社/（ルート）<br>/cue-workflow [指示]</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CARD 3: Parallel work ── -->
+  <div class="wf-card" style="margin-bottom:24px;">
+    <div class="wf-title">⚡ 並行作業（パラレル実行）の方法</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px;">
+
+      <div style="border:2px solid var(--green-pale);border-radius:10px;padding:20px;">
+        <div style="font-weight:bold;font-size:1.05em;color:var(--green-main);margin-bottom:12px;">
+          🖥️ Claude Code（CLIツール）での並行作業
+        </div>
+        <div style="font-size:0.88em;line-height:1.8;">
+          <div style="background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:14px;font-family:monospace;font-size:0.85em;margin-bottom:10px;">
+            <span style="color:#569cd6;"># ① /cue-workflow で全部門を一発起動</span><br>
+            /cue-workflow 2026年度事業計画を作る<br><br>
+            <span style="color:#569cd6;"># ② 複数ウィンドウで部門別に並行</span><br>
+            <span style="color:#569cd6;"># ターミナル1: 広報部門</span><br>
+            claude --folder 05_広報・マーケティング部<br>
+            <span style="color:#569cd6;"># ターミナル2: 資金調達部門</span><br>
+            claude --folder 06_資金調達・助成金部
+          </div>
+          <div style="color:var(--gray);">成果物はそれぞれ <code>shared-workspace/</code> に格納し、部長エージェントが統合評価する。</div>
+        </div>
+      </div>
+
+      <div style="border:2px solid var(--blue-pale);border-radius:10px;padding:20px;">
+        <div style="font-weight:bold;font-size:1.05em;color:#1565c0;margin-bottom:12px;">
+          🤝 Claude Cowork での並行作業
+        </div>
+        <div style="font-size:0.88em;line-height:1.8;">
+          <ol style="margin-left:16px;">
+            <li style="margin-bottom:8px;"><strong>プロジェクトを <code>AI会社</code> フォルダに設定</strong><br>
+              <span style="color:var(--gray);">CoworkのProject設定 → フォルダパスに AI会社 を指定</span></li>
+            <li style="margin-bottom:8px;"><strong>担当者名（部門名）でメンションする</strong><br>
+              <span style="color:var(--gray);">例：「@広報チーム Instagram投稿案を3つ作って」<br>「@経理 今月の収支を確認して」</span></li>
+            <li style="margin-bottom:8px;"><strong>複数エージェントが同時進行</strong><br>
+              <span style="color:var(--gray);">Coworkは複数AIが同一プロジェクト内でスレッド別に動ける</span></li>
+            <li><strong>shared-workspace で成果を統合</strong><br>
+              <span style="color:var(--gray);">全部門の成果は shared-workspace/ に集約 → 部長が評価</span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--gold-light);border:1px solid var(--gold);border-radius:10px;padding:16px;margin-top:16px;font-size:0.88em;">
+      <strong>💡 並行作業のポイント：</strong>
+      各エージェントは <strong>独立して動く</strong>。互いに直接話しかけず、必ず <code>shared-workspace/</code> を経由する。
+      これにより「誰が何をやっているか」が常に透明になり、部長が全体を見渡せる。
+    </div>
+  </div>
+
+  <!-- ── CARD 4: Self-consistency ── -->
+  <div class="wf-card" style="margin-bottom:24px;">
+    <div class="wf-title">🛡️ なぜエージェントは矛盾しないのか（自己一貫性の仕組み）</div>
+    <p style="font-size:0.88em;color:var(--gray);margin-bottom:16px;">
+      複数のAIが動くとき、最大のリスクは「各エージェントがバラバラな判断をする」こと。CUEではこれを3つの仕組みで防いでいます。
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;">
+      <div style="border-left:4px solid var(--green-main);padding:16px;background:var(--cream);border-radius:0 10px 10px 0;">
+        <div style="font-size:1.5em;margin-bottom:8px;">📚</div>
+        <div style="font-weight:bold;color:var(--green-main);margin-bottom:6px;">① 唯一の真実（ナレッジ）</div>
+        <div style="font-size:0.85em;color:var(--gray);">
+          全エージェントが <code>01_代表室/ナレッジ/</code> を <strong>唯一の判断基準</strong> として参照する。
+          「CUEとは何か」の答えが1か所に集まっているから、誰が動いても同じ価値観で判断する。
+        </div>
+      </div>
+      <div style="border-left:4px solid var(--blue);padding:16px;background:var(--cream);border-radius:0 10px 10px 0;">
+        <div style="font-size:1.5em;margin-bottom:8px;">📬</div>
+        <div style="font-weight:bold;color:#1565c0;margin-bottom:6px;">② 共有作業空間（shared-workspace）</div>
+        <div style="font-size:0.85em;color:var(--gray);">
+          エージェント同士の直接通信は禁止。必ず <code>shared-workspace/</code> を経由する。
+          これにより「誰かがこっそり方針を変える」ができない。全ての動きが見える。
+        </div>
+      </div>
+      <div style="border-left:4px solid var(--orange);padding:16px;background:var(--cream);border-radius:0 10px 10px 0;">
+        <div style="font-size:1.5em;margin-bottom:8px;">⚖️</div>
+        <div style="font-weight:bold;color:var(--orange);margin-bottom:6px;">③ 部長による最終チェック</div>
+        <div style="font-size:0.85em;color:var(--gray);">
+          全成果物を部長が4軸で評価し、矛盾・ズレを検出する。
+          1つでも軸が低ければ差し戻し。全軸100点になるまで出力しない。
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#fff8e1;border:2px solid var(--gold);border-radius:10px;padding:18px;">
+      <div style="font-weight:bold;margin-bottom:10px;color:#7a5c00;">⚠️ よくある「AIが矛盾する」パターンと、CUEでの防ぎ方</div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.85em;">
+        <tr style="background:var(--green-main);color:white;">
+          <th style="padding:8px 12px;text-align:left;">よくある問題</th>
+          <th style="padding:8px 12px;text-align:left;">なぜ起きるか</th>
+          <th style="padding:8px 12px;text-align:left;">CUEでの解決策</th>
+        </tr>
+        <tr><td style="padding:8px 12px;border-bottom:1px solid var(--green-pale);">部門Aと部門Bで方針が違う</td><td style="padding:8px 12px;border-bottom:1px solid var(--green-pale);">判断基準がバラバラ</td><td style="padding:8px 12px;border-bottom:1px solid var(--green-pale);">ナレッジフォルダが唯一の基準。全員が同じ文書を読む</td></tr>
+        <tr style="background:var(--cream);"><td style="padding:8px 12px;border-bottom:1px solid var(--green-pale);">前回と今回で言ってることが違う</td><td style="padding:8px 12px;border-bottom:1px solid var(--green-pale);">コンテキストが失われる</td><td style="padding:8px 12px;border-bottom:1px solid var(--green-pale);">CLAUDE.mdとshared-workspaceが記憶代わり。毎回参照する</td></tr>
+        <tr><td style="padding:8px 12px;border-bottom:1px solid var(--green-pale);">AIがCUEらしくない提案をする</td><td style="padding:8px 12px;border-bottom:1px solid var(--green-pale);">哲学の理解がズレている</td><td style="padding:8px 12px;border-bottom:1px solid var(--green-pale);">philosophy-check.md・brand-check.mdで必ず確認</td></tr>
+        <tr style="background:var(--cream);"><td style="padding:8px 12px;">エージェントが暴走する</td><td style="padding:8px 12px;">人間の確認なしに動く</td><td style="padding:8px 12px;">Human Override Checkpointで必ず代表者確認が必要</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── CARD 5: Quick Reference ── -->
+  <div class="wf-card" style="margin-bottom:24px;">
+    <div class="wf-title">⚡ クイックリファレンス — シーン別の使い方</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:16px;">
+
+      <div style="background:var(--green-bg);border-radius:10px;padding:18px;">
+        <div style="font-weight:bold;color:var(--green-dark);margin-bottom:10px;">📝 一つの部門に相談したいとき</div>
+        <div style="background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:12px;font-family:monospace;font-size:0.82em;line-height:1.7;margin-bottom:8px;">
+          <span style="color:#569cd6;"># サブフォルダを開いてclaudeを起動</span><br>
+          cd 06_資金調達・助成金部/01_助成金・補助金<br>
+          claude<br>
+          <span style="color:#ce9178;">"〇〇財団の助成金申請書を作って"</span>
+        </div>
+        <div style="font-size:0.82em;color:var(--gray);">そのフォルダのCLAUDE.mdだけが読み込まれ、専門チームとして動く。</div>
+      </div>
+
+      <div style="background:var(--blue-pale);border-radius:10px;padding:18px;">
+        <div style="font-weight:bold;color:#1565c0;margin-bottom:10px;">🌐 全社プロジェクトを動かしたいとき</div>
+        <div style="background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:12px;font-family:monospace;font-size:0.82em;line-height:1.7;margin-bottom:8px;">
+          <span style="color:#569cd6;"># ルートフォルダでcue-workflowを使う</span><br>
+          cd AI会社<br>
+          claude<br>
+          /cue-workflow 2027年度の事業計画書を作る
+        </div>
+        <div style="font-size:0.82em;color:var(--gray);">8部門が並列起動。部長が100点になるまで往復して最終出力を作る。</div>
+      </div>
+
+      <div style="background:var(--gold-light);border-radius:10px;padding:18px;">
+        <div style="font-weight:bold;color:#7a5c00;margin-bottom:10px;">📋 ナレッジ（方針）を確認したいとき</div>
+        <div style="background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:12px;font-family:monospace;font-size:0.82em;line-height:1.7;margin-bottom:8px;">
+          <span style="color:#569cd6;"># ナレッジフォルダで聞く</span><br>
+          cd 01_代表室/ナレッジ<br>
+          claude<br>
+          <span style="color:#ce9178;">"この企画はCUEの哲学に合っている？"</span>
+        </div>
+        <div style="font-size:0.82em;color:var(--gray);">philosophy-check・brand-checkを参照して評価してくれる。</div>
+      </div>
+
+      <div style="background:var(--orange-pale);border-radius:10px;padding:18px;">
+        <div style="font-weight:bold;color:#b5390a;margin-bottom:10px;">🚨 緊急・判断が必要なとき</div>
+        <div style="background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:12px;font-family:monospace;font-size:0.82em;line-height:1.7;margin-bottom:8px;">
+          <span style="color:#569cd6;"># shared-workspaceのapprovalsに書く</span><br>
+          cd shared-workspace/approvals<br>
+          <span style="color:#ce9178;">"20260525_緊急_[内容].md を作成"</span><br>
+          <span style="color:#569cd6;"># 代表者に24時間以内に確認を依頼</span>
+        </div>
+        <div style="font-size:0.82em;color:var(--gray);">Human Override Checkpoint該当事項は必ずここを経由して代表者が判断する。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CARD 6: Folder map ── -->
+  <div class="wf-card">
+    <div class="wf-title">🗺️ フォルダ構成マップ（どこを開けば何ができるか）</div>
+    <div style="font-size:0.85em;margin-top:16px;">
+      <table style="width:100%;border-collapse:collapse;">
+        <tr style="background:var(--green-main);color:white;">
+          <th style="padding:10px 14px;text-align:left;width:35%">開くフォルダ</th>
+          <th style="padding:10px 14px;text-align:left;width:30%">AIの振る舞い</th>
+          <th style="padding:10px 14px;text-align:left;width:35%">使いどき</th>
+        </tr>
+        <tr><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);"><code>AI会社/</code>（ルート）</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">全社AIとして動く</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">/cue-workflow で全部門並列実行</td></tr>
+        <tr style="background:var(--cream);"><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);"><code>01_代表室/</code></td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">代表者視点のAI</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">戦略・ビジョン・意思決定</td></tr>
+        <tr><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);"><code>01_代表室/ナレッジ/</code></td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">会社の憲法を参照するAI</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">企画・発信の哲学確認</td></tr>
+        <tr style="background:var(--cream);"><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);"><code>02_経営管理部/02_経理・財務/</code></td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">経理専門AIとして動く</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">帳票・予算・助成金精算</td></tr>
+        <tr><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);"><code>03_事業推進部/</code></td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">4事業を俯瞰するAI</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">事業企画・収益設計</td></tr>
+        <tr style="background:var(--cream);"><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);"><code>05_広報・マーケティング部/01_SNS・コンテンツ/</code></td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">SNS担当AIとして動く</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">Instagram投稿・コンテンツ作成</td></tr>
+        <tr><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);"><code>06_資金調達・助成金部/01_助成金・補助金/</code></td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">助成金専門AIとして動く</td><td style="padding:9px 14px;border-bottom:1px solid var(--green-pale);">申請書作成・締切管理</td></tr>
+        <tr style="background:var(--cream);"><td style="padding:9px 14px;"><code>shared-workspace/approvals/</code></td><td style="padding:9px 14px;">承認管理AIとして動く</td><td style="padding:9px 14px;">代表者確認が必要な事項の管理</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /guide -->
+
+</div><!-- /container -->
+
+<footer style="background:var(--green-dark);color:rgba(255,255,255,0.6);text-align:center;padding:24px;font-size:0.85em;">
+  NPO法人 夢ノ森伴走者 CUE — マルチエージェント組織図 v1.0 — 2026-05-25<br>
+  参照元：01_代表室/ナレッジ/ | 運用ルール：shared-workspace/CLAUDE.md
+</footer>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs = ['workflow','orgchart','rubric','output','guide'];
+  const idx = tabs.indexOf(id);
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
